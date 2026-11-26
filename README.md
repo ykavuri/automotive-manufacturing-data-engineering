@@ -1,52 +1,118 @@
-Automotive Manufacturing Data Engineering Pipeline
+🚗 Automotive Manufacturing Data Engineering Pipeline
 
-End-to-End Data Engineering Project | Databricks | PySpark | Delta Lake | Spark SQL
+End-to-End Data Engineering Project | AWS S3 | Databricks | PySpark | Delta Lake | Spark SQL
 
 📌 Project Overview
 
-This project demonstrates an end-to-end data engineering pipeline for analyzing automotive manufacturing production and quality data.
+This project demonstrates an end-to-end cloud data engineering pipeline for analyzing automotive manufacturing production and quality data.
 
-The solution uses Databricks, PySpark, Delta Lake, and Medallion Architecture to transform raw manufacturing records into structured datasets and actionable business insights.
+The solution integrates Amazon S3 with Databricks to ingest raw manufacturing data, transform it using PySpark and Delta Lake, and generate business insights through interactive dashboards.
 
-The project uses 10,000 synthetically generated production records representing four manufacturing plants and five vehicle models.
+The project processes 10,000 synthetically generated manufacturing records representing four manufacturing plants and five vehicle models.
 
-Note: This is an independent portfolio project using synthetic data. It is not affiliated with Toyota or any automotive manufacturer.
+Disclaimer: This is an independent portfolio project using synthetic data. It is not affiliated with Toyota or any automotive manufacturer.
 
 🏗️ Data Architecture
 
-The pipeline follows the Medallion Architecture:
+The pipeline follows the Medallion Architecture (Bronze, Silver, Gold).
 
-Synthetic Data Generation → Source Delta Table → Bronze → Silver → Gold → Spark SQL → Databricks Dashboard
+Synthetic Manufacturing Data (Python)
+                 |
+                 v
+       CSV File Generation
+                 |
+                 v
+        Amazon S3 (Raw Data)
+                 |
+                 v
+     Databricks Unity Catalog
+       (External Location)
+                 |
+                 v
+      PySpark Data Ingestion
+                 |
+                 v
+       Bronze Layer (Delta)
+                 |
+                 v
+       Silver Layer (Delta)
+                 |
+                 v
+        Gold Layer (Delta)
+                 |
+                 v
+          Spark SQL
+                 |
+                 v
+    Databricks Analytics Dashboard
 
-Bronze Layer — Raw Data Ingestion
+☁️ AWS S3 — Cloud Data Storage
 
-* Reads manufacturing data from the source Delta table.
-* Preserves raw production records.
-* Stores ingested data in a Bronze Delta table.
+Amazon S3 serves as the cloud storage layer for raw manufacturing data.
 
-Silver Layer — Data Cleaning
+Implementation:
 
+* Created a private S3 bucket in the AWS us-east-1 region.
+* Uploaded a CSV dataset containing 10,000 synthetic manufacturing records.
+* Organized the source data under the raw/ prefix.
+* Enabled S3 Block Public Access.
+* Used server-side encryption (SSE-S3).
+
+🔐 Databricks Unity Catalog Integration
+
+Configured a Unity Catalog external location to securely access the S3 bucket.
+
+External location: automotive_manufacturing_raw
+
+Configuration:
+
+* AWS IAM role-based authentication.
+* Read-only access to the external storage location.
+* Successful connection validation.
+* No hardcoded AWS access keys.
+
+🥉 Bronze Layer — Raw Data Ingestion
+
+* Reads the manufacturing CSV dataset directly from Amazon S3 using PySpark.
+* Preserves the ingested manufacturing records.
+* Stores the data in the bronze_manufacturing Delta table.
+* Successfully ingested 10,000 records.
+
+🥈 Silver Layer — Data Cleaning
+
+* Reads data from the Bronze Delta table.
 * Removes duplicate production records.
-* Validates manufacturing data.
-* Prepares cleaned records for analytics.
-* Stores processed data in a Silver Delta table.
+* Checks for missing values.
+* Validates manufacturing production and defect counts.
+* Stores cleaned records in the silver_manufacturing Delta table.
 
-Gold Layer — Business Analytics
+Result: 10,000 valid records.
 
-Creates aggregated datasets for:
+🥇 Gold Layer — Business Analytics
 
-* Overall manufacturing KPIs.
-* Production performance by vehicle model.
-* Manufacturing quality by plant.
+Transforms cleaned manufacturing data into analytical datasets.
+
+Aggregations include:
+
+* Overall manufacturing production KPIs.
+* Total vehicle production by model.
+* Manufacturing quality and defect rates by plant.
+* Monthly production trends.
+
+The Gold tables support Spark SQL analysis and dashboard visualizations.
 
 🛠️ Technologies Used
 
-* Databricks: Cloud-based data engineering and analytics.
-* PySpark: Distributed data processing.
-* Delta Lake: Reliable data storage using Delta tables.
-* Spark SQL: Business analytics and data querying.
-* Python: Synthetic data generation.
-* GitHub: Source code version control and project documentation.
+Technology	Purpose
+Amazon S3	Cloud storage for raw manufacturing data
+AWS IAM	Secure role-based access
+Databricks	Data engineering and analytics platform
+Unity Catalog	External storage access and governance
+PySpark	Distributed data processing
+Delta Lake	Bronze, Silver, and Gold data storage
+Spark SQL	Analytical queries and aggregations
+Python	Synthetic manufacturing data generation
+GitHub	Version control and project documentation
 
 📂 Project Structure
 
@@ -57,12 +123,13 @@ automotive-manufacturing-data-engineering/
 ├── 02_Silver_Data_Cleaning..py
 ├── 03_Gold_Manufacturing_Analytics.py
 ├── 04_Spark_SQL_Analytics.py
+├── manufacturing_dashboard.png
 ├── README.md
 └── .gitignore
 
 📊 Manufacturing Analytics Dashboard
 
-An interactive Databricks dashboard visualizes manufacturing production and quality performance.
+The interactive Databricks dashboard visualizes manufacturing production and quality performance.
 
 Key Performance Indicators
 
@@ -72,28 +139,17 @@ Total Defects	Approximately 66,930
 Overall Defect Rate	3.84%
 Manufacturing Plants	4
 Vehicle Models	5
+Manufacturing Records Processed	10,000
 
 Dashboard Visualizations
 
-1. Total Vehicles Produced
+1. Total Vehicles Produced: Displays overall manufacturing output.
+2. Overall Defect Rate: Shows the percentage of produced vehicles associated with recorded defects.
+3. Total Defects: Displays the number of recorded manufacturing defects.
+4. Vehicle Production by Model: Compares Camry, Corolla, Highlander, RAV4, and Tacoma.
+5. Defect Rate by Manufacturing Plant: Compares Kentucky, Texas, Indiana, and Mississippi.
 
-Displays the total number of vehicles manufactured.
-
-2. Overall Defect Rate
-
-Shows the percentage of produced vehicles with recorded defects.
-
-3. Total Defects
-
-Displays the total number of manufacturing defects.
-
-4. Vehicle Production by Model
-
-Compares production volumes across Camry, Corolla, Highlander, RAV4, and Tacoma.
-
-5. Defect Rate by Manufacturing Plant
-
-Compares manufacturing quality across Kentucky, Texas, Indiana, and Mississippi.
+Dashboard Screenshot
 
 📁 Dataset Description
 
@@ -109,44 +165,92 @@ defect_count	Number of recorded defects
 
 🚀 How to Run the Project
 
-1. Create a Databricks workspace with access to PySpark and Delta Lake.
-2. Import the Python notebooks into Databricks.
-3. Execute 00_Generate_Manufacturing_Data.py to generate the synthetic source data.
-4. Execute 01_Bronze_Data_Ingestion.py to create the Bronze layer.
-5. Execute 02_Silver_Data_Cleaning..py to clean and validate the data.
-6. Execute 03_Gold_Manufacturing_Analytics.py to generate business aggregates.
-7. Execute 04_Spark_SQL_Analytics.py to analyze the Gold datasets.
-8. Create dashboard visualizations using the Gold tables.
+Step 1: Generate Synthetic Data
 
-Run the notebooks in the order listed above.
+Execute:
+
+00_Generate_Manufacturing_Data.py
+
+Generate the synthetic manufacturing dataset.
+
+Step 2: Upload Data to Amazon S3
+
+* Create a private S3 bucket.
+* Create a raw/ prefix.
+* Upload the generated CSV file.
+
+Step 3: Configure AWS S3 Access
+
+In Databricks Unity Catalog:
+
+* Create an external location for the S3 bucket.
+* Configure IAM role-based access.
+* Enable read-only access.
+* Test the connection.
+
+Step 4: Execute Bronze Ingestion
+
+Run:
+
+01_Bronze_Data_Ingestion.py
+
+Read the manufacturing CSV from S3 and write it to the Bronze Delta table.
+
+Step 5: Execute Silver Data Cleaning
+
+Run:
+
+02_Silver_Data_Cleaning..py
+
+Clean, deduplicate, and validate the Bronze data.
+
+Step 6: Execute Gold Analytics
+
+Run:
+
+03_Gold_Manufacturing_Analytics.py
+
+Generate manufacturing production and quality aggregates.
+
+Step 7: Run Spark SQL Analytics
+
+Execute:
+
+04_Spark_SQL_Analytics.py
+
+Analyze the Gold datasets using Spark SQL.
+
+Step 8: Refresh the Dashboard
+
+Refresh the Databricks manufacturing analytics dashboard to display the latest results.
 
 🎯 Project Outcomes
 
 This project demonstrates practical experience with:
 
-* Building end-to-end data engineering pipelines.
-* Implementing Bronze, Silver, and Gold data layers.
-* Processing manufacturing data using PySpark.
+* Integrating AWS S3 with Databricks.
+* Configuring secure IAM-based cloud storage access.
+* Ingesting cloud-hosted CSV data using PySpark.
+* Building Bronze, Silver, and Gold data layers.
+* Cleaning and validating manufacturing datasets.
 * Creating and querying Delta Lake tables.
-* Writing analytical queries using Spark SQL.
-* Building business KPI dashboards in Databricks.
-* Organizing and documenting a data engineering project using GitHub.
+* Performing analytical aggregations with Spark SQL.
+* Developing interactive business intelligence dashboards.
+* Managing and documenting a data engineering project using GitHub.
 
 📌 Future Enhancements
 
 * Automate pipeline execution using Databricks Jobs.
-* Implement incremental data processing.
-* Add data quality checks and automated tests.
-* Introduce realistic manufacturing data anomalies.
-* Add production monitoring and pipeline alerts.
+* Implement incremental ingestion using Auto Loader.
+* Introduce automated data quality tests.
+* Add realistic manufacturing data anomalies.
+* Implement production monitoring and alerts.
+* Build automated data refresh workflows.
 
 ⸻
 
 Project Type: Data Engineering Portfolio Project
 Dataset: Synthetic Automotive Manufacturing Data
-Platform: Databricks
-## 📊 Manufacturing Analytics Dashboard
-
-The dashboard provides insights into vehicle production, manufacturing quality, and defect rates across plants and vehicle models.
-
-![Automotive Manufacturing Dashboard](manufacturing_dashboard.png)
+Cloud Platform: AWS
+Data Engineering Platform: Databricks
+Architecture: Medallion Architecture (Bronze, Silver, Gold)
