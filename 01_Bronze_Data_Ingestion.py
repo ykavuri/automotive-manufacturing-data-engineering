@@ -1,28 +1,40 @@
 # Databricks notebook source
-data = [
-    ("Toyota", "Camry", 150),
-    ("Toyota", "RAV4", 200),
-    ("Toyota", "Corolla", 175)
-]
+# Bronze Layer - AWS S3 Data Ingestion
 
-columns = ["manufacturer", "model", "units_produced"]
+from pyspark.sql.functions import to_date, col
 
-df = spark.createDataFrame(data, columns)
+# AWS S3 source location
+s3_path = "s3://automotive-manufacturing-data-ykavuri-2026/raw/00_Generate_Manufacturing_Data.csv"
 
-display(df)
+# Read raw manufacturing data from AWS S3
+s3_df = (
+    spark.read
+    .option("header", "true")
+    .option("inferSchema", "true")
+    .csv(s3_path)
+)
 
+print("Total records from AWS S3:", s3_df.count())
 
-source_df = spark.table("manufacturing_source")
+# Ensure the production date has the correct data type
+s3_df = s3_df.withColumn(
+    "production_date",
+    to_date(col("production_date"))
+)
 
-print("Total records:", source_df.count())
-
-display(source_df.limit(10))
-
-source_df.write \
-    .format("delta") \
-    .mode("overwrite") \
+# Write data into Bronze Delta table
+(
+    s3_df.write
+    .format("delta")
+    .mode("overwrite")
+    .option("overwriteSchema", "true")
     .saveAsTable("bronze_manufacturing")
+)
 
+# Verify Bronze table
 bronze_df = spark.table("bronze_manufacturing")
 
-print("Bronze records:", bronze_df.count())    
+print("Bronze records:", bronze_df.count())
+bronze_df.printSchema()
+
+display(bronze_df.limit(10))
