@@ -200,7 +200,7 @@ Step 5: Execute Silver Data Cleaning
 
 Run:
 
-02_Silver_Data_Cleaning..py
+02_Silver_Data_Cleaning.py
 
 Clean, deduplicate, and validate the Bronze data.
 
